@@ -154,7 +154,7 @@ const NET = (() => {
     H.list = () => Object.values(H.players);
     H.online = () => Object.values(H.players).filter(p => p.on);
     H.lobbyUi = (pid) => ({ title: 'Bienvenue !', big: '👋', text: "Tu es dans la partie. Regarde l'écran principal : ça commence bientôt." });
-    H.url = () => (opts.manette || 'https://sebastienmastain.github.io/jouer/') + '?g=' + game + '&c=' + H.code + (forced ? '&broker=' + encodeURIComponent(forced) : '');
+    H.url = () => (opts.manette || 'https://linesagnelys.fr/') + '?g=' + game + '&c=' + H.code + (forced ? '&broker=' + encodeURIComponent(forced) : '');
     H.stop = () => { clearInterval(H.iv); try { H.client && H.client.end(true) } catch (e) {} H.status = 'off' };
     return H;
   }
