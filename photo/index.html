@@ -23,6 +23,7 @@ button,.btn{flex:1;padding:15px 10px;border:0;border-radius:14px;font:600 16px P
 #msg{text-align:center;font-size:15px;margin:8px 0 0;opacity:.9}
 #result{width:100%;border-radius:16px;display:block}
 [hidden]{display:none!important}
+.big{font-size:15px;padding:14px 6px}
 .small{font-size:13px;opacity:.7;text-align:center;margin-top:10px}
 </style>
 </head>
@@ -31,8 +32,9 @@ button,.btn{flex:1;padding:15px 10px;border:0;border-radius:14px;font:600 16px P
 <h1>Passe-tête du carnaval</h1>
 <div id="live">
   <div class="stage"><video id="v" playsinline autoplay muted></video><canvas id="ov" width="1080" height="1350"></canvas></div>
-  <div id="zrow"><span>➖</span><input id="z" type="range" min="0.4" max="2" step="0.01" value="1" aria-label="Taille des têtes"><span>➕</span></div>
-  <p id="msg">Réglez la taille avec la barre (ou en pinçant l'écran), mettez vos têtes dans les trous, puis 📸</p>
+  <div class="bar"><button class="sec big" id="zm">➖ Têtes plus petites</button><button class="sec big" id="zp">➕ Têtes plus grandes</button></div>
+  <input id="z" type="range" min="0.4" max="2" step="0.01" value="1" aria-label="Taille des têtes" style="width:100%;height:40px;accent-color:#e8457a;margin-top:6px">
+  <p id="msg">Réglez la taille des têtes avec ➖ ➕, placez-vous dans les trous, puis 📸</p>
   <div class="bar"><button class="sec" id="flip">🔄 Caméra</button><button class="shoot" id="shoot">📸 Photo</button></div>
 </div>
 <div id="done" hidden>
@@ -52,6 +54,8 @@ const dots=Array.from({length:70},(_,i)=>({x:Math.random()*W,y:Math.random()<.5?
 let facing='user',stream=null,z=1;
 function applyZ(){v.style.transform=(facing==='user'?'scaleX(-1) ':'')+'scale('+z+')';document.getElementById('z').value=z;}
 document.getElementById('z').addEventListener('input',e=>{z=+e.target.value;applyZ();});
+document.getElementById('zm').onclick=()=>{z=Math.max(.4,z/1.12);applyZ();};
+document.getElementById('zp').onclick=()=>{z=Math.min(2,z*1.12);applyZ();};
 const pts=new Map();let p0=null;const st=document.querySelector('.stage');st.style.touchAction='none';
 st.addEventListener('pointerdown',e=>{pts.set(e.pointerId,e);if(pts.size===2){const[a,b]=[...pts.values()];p0={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z};}});
 st.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);if(pts.size===2&&p0){const[a,b]=[...pts.values()];z=Math.min(2,Math.max(.4,p0.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/p0.d));applyZ();}});
