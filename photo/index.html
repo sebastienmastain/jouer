@@ -7,23 +7,23 @@
 <title>Passe-tête du carnaval – Line Sagnelys</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=DM+Sans:wght@400;600&display=swap">
 <style>
-:root{--ink:#2a1a3a;--rose:#e8457a;--violet:#6b3fd1}
+:root{--rose:#e8457a;--violet:#6b3fd1}
 *{box-sizing:border-box}
-html,body{margin:0;background:#1a1025;color:#fff;font:16px/1.4 "DM Sans",system-ui,sans-serif;height:100%}
-.wrap{max-width:560px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) calc(16px + env(safe-area-inset-bottom))}
-h1{font:800 22px Poppins,system-ui,sans-serif;margin:4px 0 8px;text-align:center}
-.stage{position:relative;width:100%;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#000}
+html,body{margin:0;background:#1a1025;color:#fff;font:16px/1.4 "DM Sans",system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:10px max(12px,env(safe-area-inset-left)) calc(16px + env(safe-area-inset-bottom))}
+h1{font:800 21px Poppins,system-ui,sans-serif;margin:2px 0 6px;text-align:center}
+#step{text-align:center;font:600 17px Poppins,system-ui,sans-serif;color:#ffd166;margin:0 0 8px}
+.stage{position:relative;width:100%;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#000;touch-action:none}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.stage video{object-fit:cover}
-#zrow{display:flex;align-items:center;gap:10px;margin-top:10px}#z{flex:1;height:44px;accent-color:#e8457a}
-.bar{display:flex;gap:10px;margin-top:12px}
-button,.btn{flex:1;padding:15px 10px;border:0;border-radius:14px;font:600 16px Poppins,system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+.stage video{object-fit:cover;transform-origin:50% 50%}
+.bar{display:flex;gap:10px;margin-top:10px}
+button,.btn{flex:1;padding:15px 8px;border:0;border-radius:14px;font:600 16px Poppins,system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
 .shoot{background:var(--rose);color:#fff;font-size:18px}
 .sec{background:#efe8fb;color:var(--violet)}
-#msg{text-align:center;font-size:15px;margin:8px 0 0;opacity:.9}
+.big{font-size:15px;padding:14px 6px}
+#msg{text-align:center;font-size:14px;margin:8px 0 0;opacity:.85}
 #result{width:100%;border-radius:16px;display:block}
 [hidden]{display:none!important}
-.big{font-size:15px;padding:14px 6px}
 .small{font-size:13px;opacity:.7;text-align:center;margin-top:10px}
 </style>
 </head>
@@ -31,35 +31,29 @@ button,.btn{flex:1;padding:15px 10px;border:0;border-radius:14px;font:600 16px P
 <div class="wrap">
 <h1>Passe-tête du carnaval</h1>
 <div id="live">
-  <div class="stage"><video id="v" playsinline autoplay muted></video><canvas id="ov" width="1080" height="1350"></canvas></div>
-  <div class="bar"><button class="sec big" id="zm">➖ Têtes plus petites</button><button class="sec big" id="zp">➕ Têtes plus grandes</button></div>
-  <input id="z" type="range" min="0.4" max="2" step="0.01" value="1" aria-label="Taille des têtes" style="width:100%;height:40px;accent-color:#e8457a;margin-top:6px">
-  <p id="msg">Réglez la taille des têtes avec ➖ ➕, placez-vous dans les trous, puis 📸</p>
-  <div class="bar"><button class="sec" id="flip">🔄 Caméra</button><button class="shoot" id="shoot">📸 Photo</button></div>
+  <p id="step">Visage 1 sur 2</p>
+  <div class="stage" id="st"><video id="v" playsinline autoplay muted></video><canvas id="ov" width="1080" height="1350"></canvas></div>
+  <div class="bar"><button class="sec big" id="zm">➖ Tête plus petite</button><button class="sec big" id="zp">➕ Tête plus grande</button></div>
+  <p id="msg">Glissez le doigt pour placer la tête dans le trou qui clignote, réglez la taille, puis validez.</p>
+  <div class="bar"><button class="sec" id="flip">🔄 Caméra</button><button class="shoot" id="shoot">📸 Valider le visage 1</button></div>
 </div>
 <div id="done" hidden>
   <img id="result" alt="Votre photo passe-tête du carnaval">
   <div class="bar"><button class="sec" id="again">↩️ Refaire</button><a class="btn shoot" id="save" download="passe-tete-carnaval.jpg">💾 Enregistrer</a></div>
   <div class="bar"><button class="sec" id="share" hidden>📤 Envoyer à la famille</button></div>
 </div>
-<p class="small">La photo reste sur votre téléphone : rien n'est envoyé. Version de test : le vrai panneau sera illustré.</p>
+<p class="small">Un visage par trou : prenez-les l'un après l'autre. La photo reste sur votre téléphone, rien n'est envoyé. Version de test : le vrai panneau sera illustré.</p>
 <p class="small">© 2026 Line Sagnelys</p>
 </div>
 <script>
 {
-const W=1080,H=1350,v=document.getElementById('v'),ov=document.getElementById('ov'),ox=ov.getContext('2d');
+const W=1080,H=1350,v=document.getElementById('v'),st=document.getElementById('st'),ov=document.getElementById('ov'),ox=ov.getContext('2d');
 const holes=[{x:330,y:540,rx:150,ry:190},{x:770,y:580,rx:125,ry:160}];
 const cols=['#e8457a','#f5a623','#1fa889','#6b3fd1','#2f8be6'];
 const dots=Array.from({length:70},(_,i)=>({x:Math.random()*W,y:Math.random()<.5?150+Math.random()*100:1180+Math.random()*150,r:5+Math.random()*8,c:cols[i%5]}));
-let facing='user',stream=null,z=1;
-function applyZ(){v.style.transform=(facing==='user'?'scaleX(-1) ':'')+'scale('+z+')';document.getElementById('z').value=z;}
-document.getElementById('z').addEventListener('input',e=>{z=+e.target.value;applyZ();});
-document.getElementById('zm').onclick=()=>{z=Math.max(.4,z/1.12);applyZ();};
-document.getElementById('zp').onclick=()=>{z=Math.min(2,z*1.12);applyZ();};
-const pts=new Map();let p0=null;const st=document.querySelector('.stage');st.style.touchAction='none';
-st.addEventListener('pointerdown',e=>{pts.set(e.pointerId,e);if(pts.size===2){const[a,b]=[...pts.values()];p0={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z};}});
-st.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);if(pts.size===2&&p0){const[a,b]=[...pts.values()];z=Math.min(2,Math.max(.4,p0.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/p0.d));applyZ();}});
-const up=e=>{pts.delete(e.pointerId);p0=null;};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+let facing='user',stream=null,cur=0,z=1,dx=0,dy=0,blink=0;
+const shots=[null,null];
+function hp(x,h){x.beginPath();x.ellipse(h.x,h.y,h.rx,h.ry,0,0,Math.PI*2);}
 function board(x){
   x.save();x.beginPath();x.rect(0,0,W,H);
   for(const h of holes){x.moveTo(h.x+h.rx,h.y);x.ellipse(h.x,h.y,h.rx,h.ry,0,0,Math.PI*2);}
@@ -74,32 +68,59 @@ function board(x){
   x.fillStyle='#e8457a';x.font='800 60px Poppins, sans-serif';x.fillText('du carnaval 2027',W/2,1225);
   x.fillStyle='#2a1a3a';x.font='600 36px "DM Sans", sans-serif';x.fillText('Le mystère des crêpes',W/2,1285);
 }
-function drawOv(){ox.clearRect(0,0,W,H);board(ox);}
-drawOv();document.fonts&&document.fonts.ready.then(drawOv);
+function drawOv(){
+  ox.clearRect(0,0,W,H);
+  // trous déjà pris : on y met la photo figée ; trou à venir : caché
+  holes.forEach((h,i)=>{if(i===cur)return;ox.save();hp(ox,h);ox.clip();if(shots[i])ox.drawImage(shots[i],0,0);else{ox.fillStyle='#3a2a4a';ox.fill();ox.fillStyle='#fff';ox.font='600 40px "DM Sans", sans-serif';ox.textAlign='center';ox.fillText('Visage '+(i+1),h.x,h.y+14);}ox.restore();});
+  board(ox);
+  const h=holes[cur];ox.strokeStyle=blink%2?'#ffd166':'#e8457a';ox.lineWidth=12;hp(ox,h);ox.stroke();
+}
+setInterval(()=>{blink++;drawOv();},600);
+function applyZ(){v.style.transform='translate('+dx+'px,'+dy+'px) scale('+z+')'+(facing==='user'?' scaleX(-1)':'');}
+function grab(){ // image plein cadre de la caméra, avec le réglage du trou en cours
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const vw=v.videoWidth,vh=v.videoHeight,r=Math.max(W/vw,H/vh)*z,dw=vw*r,dh=vh*r,k=W/st.clientWidth;
+  x.translate(W/2+dx*k,H/2+dy*k);if(facing==='user')x.scale(-1,1);x.drawImage(v,-dw/2,-dh/2,dw,dh);
+  return c;
+}
 async function start(){
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1920}},audio:false});
-    v.srcObject=stream;applyZ();
-  }catch(e){document.getElementById('msg').textContent="L'appareil photo n'a pas pu s'ouvrir. Autorisez la caméra pour ce site dans le navigateur, puis rechargez la page.";}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1920}},audio:false});v.srcObject=stream;applyZ();}
+  catch(e){document.getElementById('msg').textContent="L'appareil photo n'a pas pu s'ouvrir. Autorisez la caméra pour ce site, puis rechargez la page.";}
 }
+function setStep(){
+  document.getElementById('step').textContent='Visage '+(cur+1)+' sur 2';
+  document.getElementById('shoot').textContent='📸 Valider le visage '+(cur+1);
+  z=1;dx=0;dy=0;applyZ();drawOv();
+}
+document.getElementById('zm').onclick=()=>{z=Math.max(.3,z/1.12);applyZ();};
+document.getElementById('zp').onclick=()=>{z=Math.min(3,z*1.12);applyZ();};
 document.getElementById('flip').onclick=()=>{facing=facing==='user'?'environment':'user';start();};
+// glisser = déplacer, pincer = taille
+const pts=new Map();let p0=null,last=null;
+st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last={x:e.clientX,y:e.clientY};if(pts.size===2){const[a,b]=[...pts.values()];p0={d:Math.hypot(a.x-b.x,a.y-b.y),z};}});
+st.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2&&p0){const[a,b]=[...pts.values()];z=Math.min(3,Math.max(.3,p0.z*Math.hypot(a.x-b.x,a.y-b.y)/p0.d));}
+  else if(pts.size===1){dx+=e.clientX-last.x;dy+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};}
+  applyZ();});
+const up=e=>{pts.delete(e.pointerId);p0=null;const p=[...pts.values()][0];if(p)last=p;};
+st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
 document.getElementById('shoot').onclick=()=>{
   if(!v.videoWidth)return;
+  shots[cur]=grab();
+  if(cur===0){cur=1;setStep();return;}
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const vw=v.videoWidth,vh=v.videoHeight,r=Math.max(W/vw,H/vh)*z,dw=vw*r,dh=vh*r;
   x.fillStyle='#000';x.fillRect(0,0,W,H);
-  x.save();if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
-  x.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();board(x);
+  holes.forEach((h,i)=>{x.save();hp(x,h);x.clip();x.drawImage(shots[i],0,0);x.restore();});
+  board(x);
   const url=c.toDataURL('image/jpeg',.92);
   document.getElementById('result').src=url;document.getElementById('save').href=url;
   document.getElementById('live').hidden=true;document.getElementById('done').hidden=false;
   c.toBlob(b=>{const f=new File([b],'passe-tete-carnaval.jpg',{type:'image/jpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){const s=document.getElementById('share');s.hidden=false;s.onclick=()=>navigator.share({files:[f],title:'Super détectives du carnaval'}).catch(()=>{});}
-  },'image/jpeg',.92);
+    if(navigator.canShare&&navigator.canShare({files:[f]})){const s=document.getElementById('share');s.hidden=false;s.onclick=()=>navigator.share({files:[f],title:'Super détectives du carnaval'}).catch(()=>{});}},'image/jpeg',.92);
 };
-document.getElementById('again').onclick=()=>{document.getElementById('done').hidden=true;document.getElementById('live').hidden=false;};
-start();
+document.getElementById('again').onclick=()=>{shots[0]=shots[1]=null;cur=0;setStep();document.getElementById('done').hidden=true;document.getElementById('live').hidden=false;};
+setStep();start();document.fonts&&document.fonts.ready.then(drawOv);
 }
 </script>
 </body>
