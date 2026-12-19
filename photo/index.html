@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Passe-tête du carnaval – Line Sagnelys</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&family=DM+Sans:wght@400;600&display=swap">
+<style>
+:root{--ink:#2a1a3a;--rose:#e8457a;--violet:#6b3fd1}
+*{box-sizing:border-box}
+html,body{margin:0;background:#1a1025;color:#fff;font:16px/1.4 "DM Sans",system-ui,sans-serif;height:100%}
+.wrap{max-width:560px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) calc(16px + env(safe-area-inset-bottom))}
+h1{font:800 22px Poppins,system-ui,sans-serif;margin:4px 0 8px;text-align:center}
+.stage{position:relative;width:100%;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#000}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage video{object-fit:cover}
+.mirror{transform:scaleX(-1)}
+.bar{display:flex;gap:10px;margin-top:12px}
+button,.btn{flex:1;padding:15px 10px;border:0;border-radius:14px;font:600 16px Poppins,system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+.shoot{background:var(--rose);color:#fff;font-size:18px}
+.sec{background:#efe8fb;color:var(--violet)}
+#msg{text-align:center;font-size:15px;margin:8px 0 0;opacity:.9}
+#result{width:100%;border-radius:16px;display:block}
+[hidden]{display:none!important}
+.small{font-size:13px;opacity:.7;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Passe-tête du carnaval</h1>
+<div id="live">
+  <div class="stage"><video id="v" playsinline autoplay muted></video><canvas id="ov" width="1080" height="1350"></canvas></div>
+  <p id="msg">Mettez vos deux têtes dans les trous, puis appuyez sur 📸</p>
+  <div class="bar"><button class="sec" id="flip">🔄 Caméra</button><button class="shoot" id="shoot">📸 Photo</button></div>
+</div>
+<div id="done" hidden>
+  <img id="result" alt="Votre photo passe-tête du carnaval">
+  <div class="bar"><button class="sec" id="again">↩️ Refaire</button><a class="btn shoot" id="save" download="passe-tete-carnaval.jpg">💾 Enregistrer</a></div>
+  <div class="bar"><button class="sec" id="share" hidden>📤 Envoyer à la famille</button></div>
+</div>
+<p class="small">La photo reste sur votre téléphone : rien n'est envoyé. Version de test : le vrai panneau sera illustré.</p>
+<p class="small">© 2026 Line Sagnelys</p>
+</div>
+<script>
+{
+const W=1080,H=1350,v=document.getElementById('v'),ov=document.getElementById('ov'),ox=ov.getContext('2d');
+const holes=[{x:330,y:540,rx:150,ry:190},{x:770,y:580,rx:125,ry:160}];
+const cols=['#e8457a','#f5a623','#1fa889','#6b3fd1','#2f8be6'];
+const dots=Array.from({length:70},(_,i)=>({x:Math.random()*W,y:Math.random()<.5?150+Math.random()*100:1180+Math.random()*150,r:5+Math.random()*8,c:cols[i%5]}));
+let facing='user',stream=null;
+function board(x){
+  x.save();x.beginPath();x.rect(0,0,W,H);
+  for(const h of holes){x.moveTo(h.x+h.rx,h.y);x.ellipse(h.x,h.y,h.rx,h.ry,0,0,Math.PI*2);}
+  x.fillStyle='#fff6e8';x.fill('evenodd');x.restore();
+  for(let i=0;i<14;i++){x.fillStyle=cols[i%5];x.beginPath();const bx=i*(W/13);x.moveTo(bx-38,0);x.lineTo(bx+38,0);x.lineTo(bx,64);x.fill();}
+  x.textAlign='center';x.fillStyle='#6b3fd1';x.font='800 66px Poppins, sans-serif';x.fillText('Super détectives',W/2,140);
+  const cost=[{h:holes[0],c:'#e8457a',w:330},{h:holes[1],c:'#2f8be6',w:280}];
+  for(const k of cost){const t=k.h.y+k.h.ry-14;x.fillStyle=k.c;x.beginPath();x.moveTo(k.h.x-k.w*.35,t);x.lineTo(k.h.x+k.w*.35,t);x.lineTo(k.h.x+k.w*.7,1140);x.lineTo(k.h.x-k.w*.7,1140);x.closePath();x.fill();
+    x.fillStyle='#fff';for(let j=-3;j<=3;j++){x.beginPath();x.arc(k.h.x+j*k.w*.11,t+6,k.w*.07,0,7);x.fill();}
+    x.fillStyle='#f5a623';for(let j=0;j<3;j++){x.beginPath();x.arc(k.h.x,t+90+j*70,12,0,7);x.fill();}}
+  for(const d of dots){x.fillStyle=d.c;x.beginPath();x.arc(d.x,d.y,d.r,0,7);x.fill();}
+  x.fillStyle='#e8457a';x.font='800 60px Poppins, sans-serif';x.fillText('du carnaval 2027',W/2,1225);
+  x.fillStyle='#2a1a3a';x.font='600 36px "DM Sans", sans-serif';x.fillText('Le mystère des crêpes',W/2,1285);
+}
+function drawOv(){ox.clearRect(0,0,W,H);board(ox);}
+drawOv();document.fonts&&document.fonts.ready.then(drawOv);
+async function start(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1920}},audio:false});
+    v.srcObject=stream;v.classList.toggle('mirror',facing==='user');
+  }catch(e){document.getElementById('msg').textContent="L'appareil photo n'a pas pu s'ouvrir. Autorisez la caméra pour ce site dans le navigateur, puis rechargez la page.";}
+}
+document.getElementById('flip').onclick=()=>{facing=facing==='user'?'environment':'user';start();};
+document.getElementById('shoot').onclick=()=>{
+  if(!v.videoWidth)return;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const vw=v.videoWidth,vh=v.videoHeight,r=Math.max(W/vw,H/vh),dw=vw*r,dh=vh*r;
+  x.save();if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
+  x.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();board(x);
+  const url=c.toDataURL('image/jpeg',.92);
+  document.getElementById('result').src=url;document.getElementById('save').href=url;
+  document.getElementById('live').hidden=true;document.getElementById('done').hidden=false;
+  c.toBlob(b=>{const f=new File([b],'passe-tete-carnaval.jpg',{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){const s=document.getElementById('share');s.hidden=false;s.onclick=()=>navigator.share({files:[f],title:'Super détectives du carnaval'}).catch(()=>{});}
+  },'image/jpeg',.92);
+};
+document.getElementById('again').onclick=()=>{document.getElementById('done').hidden=true;document.getElementById('live').hidden=false;};
+start();
+}
+</script>
+</body>
+</html>
