@@ -15,7 +15,7 @@ h1{font:800 22px Poppins,system-ui,sans-serif;margin:4px 0 8px;text-align:center
 .stage{position:relative;width:100%;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#000}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .stage video{object-fit:cover}
-.mirror{transform:scaleX(-1)}
+#zrow{display:flex;align-items:center;gap:10px;margin-top:10px}#z{flex:1;height:44px;accent-color:#e8457a}
 .bar{display:flex;gap:10px;margin-top:12px}
 button,.btn{flex:1;padding:15px 10px;border:0;border-radius:14px;font:600 16px Poppins,system-ui,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
 .shoot{background:var(--rose);color:#fff;font-size:18px}
@@ -31,7 +31,8 @@ button,.btn{flex:1;padding:15px 10px;border:0;border-radius:14px;font:600 16px P
 <h1>Passe-tête du carnaval</h1>
 <div id="live">
   <div class="stage"><video id="v" playsinline autoplay muted></video><canvas id="ov" width="1080" height="1350"></canvas></div>
-  <p id="msg">Mettez vos deux têtes dans les trous, puis appuyez sur 📸</p>
+  <div id="zrow"><span>➖</span><input id="z" type="range" min="0.4" max="2" step="0.01" value="1" aria-label="Taille des têtes"><span>➕</span></div>
+  <p id="msg">Réglez la taille avec la barre (ou en pinçant l'écran), mettez vos têtes dans les trous, puis 📸</p>
   <div class="bar"><button class="sec" id="flip">🔄 Caméra</button><button class="shoot" id="shoot">📸 Photo</button></div>
 </div>
 <div id="done" hidden>
@@ -48,7 +49,13 @@ const W=1080,H=1350,v=document.getElementById('v'),ov=document.getElementById('o
 const holes=[{x:330,y:540,rx:150,ry:190},{x:770,y:580,rx:125,ry:160}];
 const cols=['#e8457a','#f5a623','#1fa889','#6b3fd1','#2f8be6'];
 const dots=Array.from({length:70},(_,i)=>({x:Math.random()*W,y:Math.random()<.5?150+Math.random()*100:1180+Math.random()*150,r:5+Math.random()*8,c:cols[i%5]}));
-let facing='user',stream=null;
+let facing='user',stream=null,z=1;
+function applyZ(){v.style.transform=(facing==='user'?'scaleX(-1) ':'')+'scale('+z+')';document.getElementById('z').value=z;}
+document.getElementById('z').addEventListener('input',e=>{z=+e.target.value;applyZ();});
+const pts=new Map();let p0=null;const st=document.querySelector('.stage');st.style.touchAction='none';
+st.addEventListener('pointerdown',e=>{pts.set(e.pointerId,e);if(pts.size===2){const[a,b]=[...pts.values()];p0={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z};}});
+st.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);if(pts.size===2&&p0){const[a,b]=[...pts.values()];z=Math.min(2,Math.max(.4,p0.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/p0.d));applyZ();}});
+const up=e=>{pts.delete(e.pointerId);p0=null;};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
 function board(x){
   x.save();x.beginPath();x.rect(0,0,W,H);
   for(const h of holes){x.moveTo(h.x+h.rx,h.y);x.ellipse(h.x,h.y,h.rx,h.ry,0,0,Math.PI*2);}
@@ -69,14 +76,15 @@ async function start(){
   if(stream)stream.getTracks().forEach(t=>t.stop());
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1920}},audio:false});
-    v.srcObject=stream;v.classList.toggle('mirror',facing==='user');
+    v.srcObject=stream;applyZ();
   }catch(e){document.getElementById('msg').textContent="L'appareil photo n'a pas pu s'ouvrir. Autorisez la caméra pour ce site dans le navigateur, puis rechargez la page.";}
 }
 document.getElementById('flip').onclick=()=>{facing=facing==='user'?'environment':'user';start();};
 document.getElementById('shoot').onclick=()=>{
   if(!v.videoWidth)return;
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const vw=v.videoWidth,vh=v.videoHeight,r=Math.max(W/vw,H/vh),dw=vw*r,dh=vh*r;
+  const vw=v.videoWidth,vh=v.videoHeight,r=Math.max(W/vw,H/vh)*z,dw=vw*r,dh=vh*r;
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
   x.save();if(facing==='user'){x.translate(W,0);x.scale(-1,1);}
   x.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();board(x);
   const url=c.toDataURL('image/jpeg',.92);
